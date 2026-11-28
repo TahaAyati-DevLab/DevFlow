@@ -1,4 +1,5 @@
 const userModel = require("./../../models/User.js")
+const jwt = require("jsonwebtoken")
 
 exports.register = async (req, res, next) => {
     try {
@@ -9,7 +10,7 @@ exports.register = async (req, res, next) => {
             return res.status(409).json({ message: "This username or email is already taken." })
         }
 
-        const role = (await userModel.countDocuments()) === 0 ? "ADMIN":"CONTRIBUTOR"
+        const role = (await userModel.countDocuments()) === 0 ? "ADMIN" : "CONTRIBUTOR"
 
         const user = new userModel({
             name,
@@ -20,6 +21,9 @@ exports.register = async (req, res, next) => {
         })
 
         await user.save()
+
+        const accessToken = jwt.sign({ userID: user._id }, process.env.JWT_SECRET, { expiresIn: "90d" })
+        res.cookie("Access-Token", accessToken, { httpOnly: true, maxAge: 90 * 24 * 60 * 60 * 1000, secure: false, sameSite: "lax" })
 
         return res.status(201).json({ message: "You have successfully registered." })
     } catch (err) {
