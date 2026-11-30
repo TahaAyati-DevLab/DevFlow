@@ -61,6 +61,21 @@ exports.verifyEmail = async (req, res, next) => {
             })
         }
 
+        const isUserExist = await userModel.findOne({
+            $or: [
+                { username: verification.username },
+                { email: verification.email }
+            ]
+        })
+
+        if (isUserExist) {
+            await verification.deleteOne()
+
+            return res.status(409).json({
+                message: "Username or email is already taken."
+            })
+        }
+
         const user = await userModel.create({
             name: verification.name,
             username: verification.username,
@@ -71,10 +86,38 @@ exports.verifyEmail = async (req, res, next) => {
                 : "CONTRIBUTOR"
         })
 
+        const accessToken = jwt.sign(
+            { userID: user._id },
+            process.env.JWT_SECRET,
+            { expiresIn: "15m" }
+        )
+
+        const refreshToken = await refreshTokenModel.createToken(user)
+
         await verification.deleteOne()
 
+        res.cookie("Access-Token", accessToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 15 * 60 * 1000
+        })
+
+        res.cookie("Refresh-Token", refreshToken.token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: Number(process.env.REFRESH_TOKEN_EXPIRE || 30) * 24 * 60 * 60 * 1000
+        })
+
         return res.status(201).json({
-            message: "Email verified and account created successfully."
+            message: "Email verified and account created successfully.",
+            user: {
+                id: user._id,
+                name: user.name,
+                username: user.username,
+                email: user.email
+            }
         })
 
     } catch (err) {

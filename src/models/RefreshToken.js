@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose")
 const { v4: uuidv4 } = require("uuid")
 
@@ -7,34 +8,41 @@ const refreshTokenSchema = new mongoose.Schema({
         ref: "User",
         required: true
     },
-    expireDays: {
-        type: String,
+    expire: {
+        type: Date,
         required: true
     },
     token: {
         type: String,
-        required: true
+        required: true,
+        unique: true
     }
 }, { timestamps: true })
 
-refreshTokenSchema.statics.createToekn = async function (user) {
-    const expireDays = process.env.REFRESH_TOKEN_EXPIRE
-    const refreshToken = uuidv4();
+refreshTokenSchema.statics.createToken = async function (user) {
+    const expireDays = Number(process.env.REFRESH_TOKEN_EXPIRE || 30)
+
+    const token = uuidv4()
+
     const refreshTokenDoc = await this.create({
         user: user._id,
-        expireDays: expireDays,
-        token: refreshToken
+        expire: new Date(Date.now() + expireDays * 24 * 60 * 60 * 1000),
+        token
     })
+
     return refreshTokenDoc
 }
 
 refreshTokenSchema.statics.verifyToken = async function (token) {
-    const refreshTokenDoc = await this.finOne({ token });
-    if (refreshTokenDoc && refreshTokenDoc.expire.getTime() >= Date.now()) {
-        return refreshTokenDoc.user
+    const refreshTokenDoc = await this.findOne({ token })
+
+    if (!refreshTokenDoc || refreshTokenDoc.expire.getTime() <= Date.now()) {
+        return null
     }
-    return null;
+
+    return refreshTokenDoc.user
 }
 
 const model = mongoose.model("RefreshToken", refreshTokenSchema)
+
 module.exports = model
