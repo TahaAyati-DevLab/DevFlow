@@ -18,7 +18,7 @@ const refreshTokenSchema = new mongoose.Schema({
 }, { timestamps: true })
 
 refreshTokenSchema.statics.createToekn = async function (user) {
-    const expireDays = process.env.REFRESH_TOKEN_EXPIRE_DAYS
+    const expireDays = process.env.REFRESH_TOKEN_EXPIRE
     const refreshToken = uuidv4();
     const refreshTokenDoc = await this.create({
         user: user._id,
