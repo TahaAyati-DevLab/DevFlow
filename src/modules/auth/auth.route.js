@@ -5,5 +5,6 @@ const validate = require("./../../middlewares/validation.middleware.js");
 const { registerValidationSchema } = require("./auth.validator.js");
 
 router.route("/register").post(validate(registerValidationSchema),controller.register)
+router.post("/verify-email", controller.verifyEmail)
 
 module.exports = router
