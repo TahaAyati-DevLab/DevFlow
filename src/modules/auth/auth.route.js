@@ -7,6 +7,6 @@ const { registerValidationSchema } = require("./auth.validator.js");
 router.route("/register").post(validate(registerValidationSchema),controller.register)
 router.post("/verify-email", controller.verifyEmail)
 
-router.route("/login").post(controller.login)
+router.route("/login").post(validate(loginValidationSchema), controller.login)
 
 module.exports = router
