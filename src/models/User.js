@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true,
-        select: false
+        select: true
     },
     role: {
         type: String,
@@ -39,9 +39,11 @@ const userSchema = new mongoose.Schema({
     timestamps: true
 });
 
-userSchema.pre("save",async function(){
-    this.password = await bcrypt.hash(this.password,10)
-})
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) return;
+
+    this.password = await bcrypt.hash(this.password, 10);
+});
 
 const model = mongoose.model("User",userSchema)
 module.exports = model

@@ -19,13 +19,11 @@ exports.register = async (req, res, next) => {
             })
         }
 
-        const hashedPassword = await bcrypt.hash(password, 10)
-
         await sendOTP({
             name,
             username,
             email,
-            password: hashedPassword
+            password
         })
 
         return res.status(200).json({
@@ -46,6 +44,7 @@ exports.verifyEmail = async (req, res, next) => {
             email,
             code
         })
+
 
         if (!verification) {
             return res.status(400).json({
@@ -125,46 +124,69 @@ exports.verifyEmail = async (req, res, next) => {
     }
 }
 
+
 exports.login = async (req, res, next) => {
     try {
         const { email, password } = req.body;
 
-        const user = await userModel.findOne({ email })
+        if (!email || !password) {
+            return res.status(400).json({
+                message: "Email and password are required."
+            });
+        }
+
+        const user = await userModel.findOne({ email });
+
         if (!user) {
-            return res.status(404).json({ message: "No user found with this information." })
+            return res.status(404).json({
+                message: "Invalid email or password."
+            });
         }
 
-        const isPasswordValid = await bcrypt.compare(password, user.password)
+        const isPasswordValid = await bcrypt.compare(
+            password,
+            user.password
+        );
+
         if (!isPasswordValid) {
-            return res.status(422).json({ message: "No user found with this information." })
+            return res.status(422).json({
+                message: "Invalid email or password."
+            });
         }
-
 
         const accessToken = jwt.sign(
             { userID: user._id },
             process.env.JWT_SECRET,
             { expiresIn: "15m" }
-        )
-        const refreshToken = await refreshTokenModel.createToken(user)
+        );
+
+
+        const refreshToken = await refreshTokenModel.createToken(user);
+
 
         res.cookie("Access-Token", accessToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
             maxAge: 15 * 60 * 1000
-        })
+        });
 
         res.cookie("Refresh-Token", refreshToken.token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
-            maxAge: Number(process.env.REFRESH_TOKEN_EXPIRE || 30) * 24 * 60 * 60 * 1000
-        })
+            maxAge:
+                Number(process.env.REFRESH_TOKEN_EXPIRE || 30) *
+                24 * 60 * 60 * 1000
+        });
 
 
-        return res.status(200).json({ message: `${user.name} Welcome back` })
+        return res.status(200).json({
+            message: `${user.name} Welcome back`
+        });
 
     } catch (err) {
-        next(err)
+        next(err);
     }
-}
+};
+
