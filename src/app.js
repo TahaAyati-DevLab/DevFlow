@@ -23,5 +23,12 @@ app.use(setHeaders)
 // Routers
 app.use("/api/auth", authRouter)
 
+// Catch-all 404 handler for undefined routes or unsupported HTTP methods
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "Page not found. Please check the path or method.",
+    })
+})
 
 module.exports = app
