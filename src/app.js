@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser")
 const { setHeaders } = require("./middlewares/setHeaders.js")
 
 const authRouter = require("./modules/auth/auth.route.js")
+const dashboardRouter = require("./modules/dashboard/dashboard.route.js")
 
 // Body Parsers
 app.use(express.json({ limit: "50mb" }))
@@ -21,6 +22,8 @@ app.use(setHeaders)
 
 // Routers
 app.use("/api/auth", authRouter)
+app.use("/api/dashboard", dashboardRouter)
+
 
 // Catch-all 404 handler for undefined routes or unsupported HTTP methods
 app.use((req, res) => {
