@@ -6,6 +6,7 @@ const { setHeaders } = require("./middlewares/setHeaders.js")
 
 const authRouter = require("./modules/auth/auth.route.js")
 const dashboardRouter = require("./modules/dashboard/dashboard.route.js")
+const categoryRouter = require("./modules/category/category.routes.js")
 
 // Body Parsers
 app.use(express.json({ limit: "50mb" }))
@@ -23,7 +24,7 @@ app.use(setHeaders)
 // Routers
 app.use("/api/auth", authRouter)
 app.use("/api/dashboard", dashboardRouter)
-
+app.use("/api/category",categoryRouter)
 
 // Catch-all 404 handler for undefined routes or unsupported HTTP methods
 app.use((req, res) => {
