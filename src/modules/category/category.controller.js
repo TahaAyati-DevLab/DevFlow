@@ -33,6 +33,17 @@ exports.create = async (req, res, next) => {
     }
 }
 
-exports.allCategory = async(req,res,next)=>{
-    //code
+exports.allCategory = async (req, res, next) => {
+    try {
+        const categories = await categoryModel.find({
+            creator: req.user._id
+        })
+
+        return res.status(200).json({
+            success: true,
+            data: categories
+        })
+    } catch (err) {
+        next(err)
+    }
 }
