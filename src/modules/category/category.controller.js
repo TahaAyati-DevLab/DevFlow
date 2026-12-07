@@ -47,3 +47,7 @@ exports.allCategory = async (req, res, next) => {
         next(err)
     }
 }
+
+exports.removeCategory = async (req, res, next) => {
+    //*code
+}
