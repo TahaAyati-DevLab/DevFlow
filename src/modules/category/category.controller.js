@@ -49,5 +49,26 @@ exports.allCategory = async (req, res, next) => {
 }
 
 exports.removeCategory = async (req, res, next) => {
-    //*code
+    try {
+        const { categoryId } = req.params
+        const category = await categoryModel.findOneAndDelete({
+            _id: categoryId,
+            creator: req.user._id
+        })
+
+        if (!category) {
+            return res.status(404).json({
+                success: false,
+                message: "Category not found."
+            })
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Category deleted successfully."
+        })
+        
+    } catch (err) {
+        next(err)
+    }
 }
