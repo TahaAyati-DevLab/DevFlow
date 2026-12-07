@@ -50,7 +50,8 @@ exports.allCategory = async (req, res, next) => {
 
 exports.removeCategory = async (req, res, next) => {
     try {
-        const { categoryId } = req.params
+        const  categoryId  = req.params.id
+
         const category = await categoryModel.findOneAndDelete({
             _id: categoryId,
             creator: req.user._id
