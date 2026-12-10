@@ -26,6 +26,7 @@ app.use(setHeaders)
 app.use("/api/auth", authRouter)
 app.use("/api/dashboard", dashboardRouter)
 app.use("/api/category",categoryRouter)
+app.use("/api/task",taskRouter)
 
 // Catch-all 404 handler for undefined routes or unsupported HTTP methods
 app.use((req, res) => {
