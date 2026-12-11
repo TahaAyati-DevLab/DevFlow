@@ -25,8 +25,8 @@ exports.create = async(req,res,next)=>{
 
 exports.getAll = async(req,res,next)=>{
     try{
-        const tasks = await taskModel.find({user:req.user._id}).populate()
-        return res.status(200).json({success:true,data:task})
+        const tasks = await taskModel.find({user:req.user._id}).populate("user","-password -__v")
+        return res.status(200).json({success:true,data:tasks})
     }catch(err){
         next(err)
     }
