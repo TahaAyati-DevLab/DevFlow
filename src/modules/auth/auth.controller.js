@@ -184,3 +184,37 @@ exports.login = async (req, res, next) => {
     }
 };
 
+exports.refreshToken = async (req, res, next) => {
+    try {
+        const token = req.cookies["Refresh-Token"]
+        if (!token) {
+            return res.status(401).json({ message: "Refresh token not found..." })
+        }
+
+        const userID = await refreshTokenModel.verifyToken(token)
+        if (!userID) {
+            return res.status(401).json({ message: "Invalid refresh token" })
+        }
+
+        const accessToken = jwt.sign(
+            { userID },
+            process.env.ACCESS_TOKEN_SECRET,
+            { expiresIn: "15m" }
+        )
+
+        res.cookie("Access-Token", accessToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 15 * 60 * 1000
+        })
+
+        return res.status(200).json({
+            success: true,
+            message: "Access token refreshed"
+        })
+    } catch (err) {
+        next(err)
+    }
+}
+
