@@ -16,6 +16,14 @@ const taskSchema = new mongoose.Schema({
         ref: "User",
         required: true
     },
+    isCompleted: {
+        type: Boolean,
+        default: false
+    },
+    completedAt: {
+        type: Date,
+        default: null
+    },
     checklist: [
         {
             title: {

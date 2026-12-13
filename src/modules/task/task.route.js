@@ -6,5 +6,6 @@ const validate = require("./../../middlewares/validation.middleware.js")
 const {taskValidationSchema} = require("./task.validator.js")
 
 router.route("/").post(validate(taskValidationSchema),auth,controller.create).get(auth,controller.getAll)
+router.route("/:id").put(auth,controller.updateTaskStatus)
 
 module.exports = router;
