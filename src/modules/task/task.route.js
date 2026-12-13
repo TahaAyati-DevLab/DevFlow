@@ -2,7 +2,9 @@ const express = require('express');
 const router = express.Router();
 const controller = require('./task.controller.js');
 const auth = require("./../../middlewares/auth.js")
+const validate = require("./../../middlewares/validation.middleware.js")
+const {taskValidationSchema} = require("./task.validator.js")
 
-router.route("/").post(auth,controller.create).get(auth,controller.getAll)
+router.route("/").post(validate(taskValidationSchema),auth,controller.create).get(auth,controller.getAll)
 
 module.exports = router;
