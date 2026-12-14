@@ -198,7 +198,7 @@ exports.refreshToken = async (req, res, next) => {
 
         const accessToken = jwt.sign(
             { userID },
-            process.env.ACCESS_TOKEN_SECRET,
+            process.env.JWT_SECRET,
             { expiresIn: "15m" }
         )
 
