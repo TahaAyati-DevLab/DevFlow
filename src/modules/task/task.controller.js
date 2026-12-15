@@ -63,3 +63,17 @@ exports.updateTaskStatus = async (req, res, next) => {
         next(err)
     }
 }
+
+exports.remove = async(req,res,next)=>{
+    try{
+        const taskID = req.params.id
+        const task = await taskModel.findByIdAndDelete({_id:taskID,user:req.user._id})
+        if(!task){
+            return res.status(404).json({message:"Task not found!!"})
+        }
+
+        return res.status(200).json({message:"Task remove Successfully..."})
+    }catch(err){
+        next(err)
+    }
+}
