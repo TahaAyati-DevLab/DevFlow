@@ -7,5 +7,6 @@ const {taskValidationSchema} = require("./task.validator.js")
 
 router.route("/").post(validate(taskValidationSchema),auth,controller.create).get(auth,controller.getAll)
 router.route("/:id").put(auth,controller.updateTaskStatus).delete(auth,controller.remove)
+router.route("/updateTask/:id").put(auth,controller.updateTask)
 
 module.exports = router;

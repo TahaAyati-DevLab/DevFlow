@@ -64,16 +64,41 @@ exports.updateTaskStatus = async (req, res, next) => {
     }
 }
 
-exports.remove = async(req,res,next)=>{
-    try{
+exports.remove = async (req, res, next) => {
+    try {
         const taskID = req.params.id
-        const task = await taskModel.findByIdAndDelete({_id:taskID,user:req.user._id})
-        if(!task){
-            return res.status(404).json({message:"Task not found!!"})
+        const task = await taskModel.findByIdAndDelete({ _id: taskID, user: req.user._id })
+        if (!task) {
+            return res.status(404).json({ message: "Task not found!!" })
         }
 
-        return res.status(200).json({message:"Task remove Successfully..."})
-    }catch(err){
+        return res.status(200).json({ message: "Task remove Successfully..." })
+    } catch (err) {
+        next(err)
+    }
+}
+
+exports.updateTask = async (req, res, next) => {
+    try {
+        const taskID = req.params.id
+        const { title, description, checklist } = req.body
+
+        const task = await taskModel.findOneAndUpdate({ _id: taskID },
+            {
+                $set: {
+                    title,
+                    description,
+                    checklist
+                }
+            }
+        )
+
+        if (!task) {
+            return res.status(404).json({ message: "Task not found!!" })
+        }
+
+        return res.status(200).json({ message: "Task updated successfully..." })
+    } catch (err) {
         next(err)
     }
 }
