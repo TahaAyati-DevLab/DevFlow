@@ -118,7 +118,7 @@ exports.updateChecklistStatus = async (req, res, next) => {
                     "checklist.$.isCompleted": isCompleted
                 }
             },
-            { new: true }
+            { returnDocument: 'after' }
         )
 
         if (!task) {
