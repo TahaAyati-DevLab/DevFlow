@@ -102,3 +102,37 @@ exports.updateTask = async (req, res, next) => {
         next(err)
     }
 }
+
+exports.updateChecklistStatus = async (req, res, next) => {
+    try {
+        const { id: taskID, checklistID } = req.params
+        const { isCompleted } = req.body
+
+        const task = await taskModel.findOneAndUpdate(
+            {
+                _id: taskID,
+                "checklist._id": checklistID
+            },
+            {
+                $set: {
+                    "checklist.$.isCompleted": isCompleted
+                }
+            },
+            { new: true }
+        )
+
+        if (!task) {
+            return res.status(404).json({
+                message: "Task or checklist not found!"
+            })
+        }
+
+        return res.status(200).json({
+            message: "Checklist status updated successfully",
+            task
+        })
+
+    } catch (err) {
+        next(err)
+    }
+}
